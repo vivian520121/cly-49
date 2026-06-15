@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五行八字查询</title>
+<style>
+:root {
+  --bg-primary: #f5f0e6;
+  --bg-secondary: #ebe4d4;
+  --bg-card: #faf6ed;
+  --text-primary: #3d2b1f;
+  --text-secondary: #6b5344;
+  --accent: #c23a3a;
+  --accent-light: #d65656;
+  --border-color: #c9b99a;
+  --shadow: rgba(61, 43, 31, 0.15);
+  --gold: #c9a227;
+  --wood: #5a8c4a;
+  --water: #4a7a9c;
+  --fire: #c23a3a;
+  --earth: #b8864b;
+  --metal: #a0a0a0;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #252525;
+  --bg-card: #2a2a2a;
+  --text-primary: #e8dcc8;
+  --text-secondary: #a89880;
+  --accent: #8b2020;
+  --accent-light: #a52d2d;
+  --border-color: #4a4a4a;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gold: #d4af37;
+  --wood: #6b9e5a;
+  --water: #5a8cb0;
+  --fire: #b84848;
+  --earth: #c49656;
+  --metal: #b8b8b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "KaiTi", "STKaiti", "楷体", "SimSun", "宋体", serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(194, 58, 58, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(201, 162, 39, 0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="dark"] body::before {
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(139, 32, 32, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  position: relative;
+  z-index: 1;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+header h1 {
+  font-size: 36px;
+  font-weight: normal;
+  letter-spacing: 8px;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+header .subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 4px;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(15deg);
+  border-color: var(--accent);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 1px solid var(--border-color);
+  margin: 4px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.card-title {
+  font-size: 20px;
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  color: var(--accent);
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.card-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.form-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.form-item label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+}
+
+.form-item select,
+.form-item input {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.form-item select:focus,
+.form-item input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(194, 58, 58, 0.1);
+}
+
+.btn-primary {
+  padding: 12px 40px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 18px;
+  letter-spacing: 8px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+}
+
+.btn-primary:hover {
+  background: var(--accent-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(194, 58, 58, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-row {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.bazi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bazi-pillar {
+  text-align: center;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 20px 12px;
+  position: relative;
+  border: 1px solid var(--border-color);
+}
+
+.bazi-pillar .pillar-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+}
+
+.bazi-pillar .gan {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bazi-pillar .zhi {
+  font-size: 28px;
+  margin-bottom: 8px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bazi-pillar .wuxing-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin: 2px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.wuxing-bar {
+  margin: 16px 0;
+}
+
+.wuxing-bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.wuxing-bar-label {
+  width: 40px;
+  text-align: right;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.wuxing-bar-track {
+  flex: 1;
+  height: 20px;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.wuxing-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.8s ease;
+  position: relative;
+}
+
+.wuxing-bar-fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.2), transparent);
+}
+
+.wuxing-bar-count {
+  width: 30px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.seal {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 14px;
+  letter-spacing: 1px;
+  transform: rotate(-5deg);
+  opacity: 0.6;
+  font-weight: bold;
+}
+
+.interpretation-section {
+  margin-bottom: 20px;
+}
+
+.interpretation-section h4 {
+  font-size: 16px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+.interpretation-section p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  text-indent: 2em;
+}
+
+.history-section {
+  margin-bottom: 24px;
+}
+
+.history-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 4px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.history-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.history-scroll::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 3px;
+}
+
+.history-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.history-item {
+  flex-shrink: 0;
+  width: 160px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.history-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.history-item .history-date {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.history-item .history-bazi {
+  font-size: 16px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.history-item .history-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.history-item .delete-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+}
+
+.history-item .delete-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.empty-history {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 20px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.result-section {
+  display: none;
+  animation: fadeInUp 0.6s ease;
+}
+
+.result-section.show {
+  display: block;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrollReveal {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 2000px;
+    opacity: 1;
+  }
+}
+
+.scroll-reveal {
+  animation: scrollReveal 0.8s ease;
+}
+
+.decorative-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--accent);
+  opacity: 0.4;
+}
+
+.decorative-corner.tl {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.decorative-corner.tr {
+  top: 8px;
+  right: 8px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.decorative-corner.bl {
+  bottom: 8px;
+  left: 8px;
+  border-right: none;
+  border-top: none;
+}
+
+.decorative-corner.br {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 16px 12px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    letter-spacing: 4px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+
+  .bazi-grid {
+    gap: 8px;
+  }
+
+  .bazi-pillar {
+    padding: 12px 6px;
+  }
+
+  .bazi-pillar .gan {
+    font-size: 24px;
+    min-height: 34px;
+  }
+
+  .bazi-pillar .zhi {
+    font-size: 22px;
+    min-height: 32px;
+  }
+
+  .bazi-pillar .wuxing-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  .form-group {
+    gap: 12px;
+  }
+
+  .form-item {
+    min-width: calc(50% - 6px);
+  }
+
+  .btn-primary {
+    padding: 10px 30px;
+    font-size: 16px;
+    letter-spacing: 6px;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .seal {
+    width: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .bazi-pillar .gan {
+    font-size: 20px;
+  }
+
+  .bazi-pillar .zhi {
+    font-size: 18px;
+  }
+
+  .form-item {
+    min-width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>五行八字</h1>
+    <p class="subtitle">天干地支 · 阴阳五行</p>
+    <button class="theme-toggle" id="themeToggle" title="切换主题">
+      <span id="themeIcon">☾</span>
+    </button>
+  </header>
+
+  <div class="card">
+    <div class="decorative-corner tl"></div>
+    <div class="decorative-corner tr"></div>
+    <div class="decorative-corner bl"></div>
+    <div class="decorative-corner br"></div>
+    <h2 class="card-title">出生时辰</h2>
+    <div class="form-group">
+      <div class="form-item">
+        <label for="year">年份</label>
+        <select id="year"></select>
+      </div>
+      <div class="form-item">
+        <label for="month">月份</label>
+        <select id="month">
+          <option value="1">正月</option>
+          <option value="2">二月</option>
+          <option value="3">三月</option>
+          <option value="4">四月</option>
+          <option value="5">五月</option>
+          <option value="6">六月</option>
+          <option value="7">七月</option>
+          <option value="8">八月</option>
+          <option value="9">九月</option>
+          <option value="10">十月</option>
+          <option value="11">冬月</option>
+          <option value="12">腊月</option>
+        </select>
+      </div>
+      <div class="form-item">
+        <label for="day">日期</label>
+        <select id="day"></select>
+      </div>
+      <div class="form-item">
+        <label for="hour">时辰</label>
+        <select id="hour">
+          <option value="23">子时 (23-1)</option>
+          <option value="1">丑时 (1-3)</option>
+          <option value="3">寅时 (3-5)</option>
+          <option value="5">卯时 (5-7)</option>
+          <option value="7">辰时 (7-9)</option>
+          <option value="9">巳时 (9-11)</option>
+          <option value="11">午时 (11-13)</option>
+          <option value="13">未时 (13-15)</option>
+          <option value="15">申时 (15-17)</option>
+          <option value="17">酉时 (17-19)</option>
+          <option value="19">戌时 (19-21)</option>
+          <option value="21">亥时 (21-23)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="calcBtn">排盘</button>
+    </div>
+  </div>
+
+  <div class="result-section" id="resultSection">
+    <div class="card scroll-reveal">
+      <div class="decorative-corner tl"></div>
+      <div class="decorative-corner tr"></div>
+      <div class="decorative-corner bl"></div>
+      <div class="decorative-corner br"></div>
+      <div class="seal">命理</div>
+      <h2 class="card-title">八字排盘</h2>
+      <div class="bazi-grid" id="baziGrid"></div>
+    </div>
+
+    <div class="card scroll-reveal" style="animation-delay: 0.1s;">
+      <div class="decorative-corner tl"></div>
+      <div class="decorative-corner tr"></div>
+      <div class="decorative-corner bl"></div>
+      <div class="decorative-corner br"></div>
+      <h2 class="card-title">五行统计</h2>
+      <div id="wuxingStats"></div>
+    </div>
+
+    <div class="card scroll-reveal" style="animation-delay: 0.2s;">
+      <div class="decorative-corner tl"></div>
+      <div class="decorative-corner tr"></div>
+      <div class="decorative-corner bl"></div>
+      <div class="decorative-corner br"></div>
+      <h2 class="card-title">命理浅解</h2>
+      <div id="interpretation"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="decorative-corner tl"></div>
+    <div class="decorative-corner tr"></div>
+    <div class="decorative-corner bl"></div>
+    <div class="decorative-corner br"></div>
+    <h2 class="card-title">查询记录</h2>
+    <div class="history-section">
+      <div class="history-scroll" id="historyList">
+        <div class="empty-history">暂无查询记录</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    仅供娱乐参考 · 纯本地计算
+  </footer>
+</div>
+
+<script>
+(function() {
+  const TIAN_GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const DI_ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  const SHI_CHEN = ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'];
+
+  const GAN_WUXING = {
+    '甲': '木', '乙': '木',
+    '丙': '火', '丁': '火',
+    '戊': '土', '己': '土',
+    '庚': '金', '辛': '金',
+    '壬': '水', '癸': '水'
+  };
+
+  const ZHI_WUXING = {
+    '子': '水', '丑': '土', '寅': '木', '卯': '木',
+    '辰': '土', '巳': '火', '午': '火', '未': '土',
+    '申': '金', '酉': '金', '戌': '土', '亥': '水'
+  };
+
+  const ZHI_CANG_GAN = {
+    '子': ['癸'],
+    '丑': ['己', '癸', '辛'],
+    '寅': ['甲', '丙', '戊'],
+    '卯': ['乙'],
+    '辰': ['戊', '乙', '癸'],
+    '巳': ['丙', '庚', '戊'],
+    '午': ['丁', '己'],
+    '未': ['己', '丁', '乙'],
+    '申': ['庚', '壬', '戊'],
+    '酉': ['辛'],
+    '戌': ['戊', '辛', '丁'],
+    '亥': ['壬', '甲']
+  };
+
+  const WUXING_COLORS = {
+    '金': 'var(--metal)',
+    '木': 'var(--wood)',
+    '水': 'var(--water)',
+    '火': 'var(--fire)',
+    '土': 'var(--earth)'
+  };
+
+  const WU_HU_DUN = {
+    '甲': '丙', '己': '丙',
+    '乙': '戊', '庚': '戊',
+    '丙': '庚', '辛': '庚',
+    '丁': '壬', '壬': '壬',
+    '戊': '甲', '癸': '甲'
+  };
+
+  const WU_SHU_DUN = {
+    '甲': '甲', '己': '甲',
+    '乙': '丙', '庚': '丙',
+    '丙': '戊', '辛': '戊',
+    '丁': '庚', '壬': '庚',
+    '戊': '壬', '癸': '壬'
+  };
+
+  const WUXING_SHENG = {
+    '金': '水',
+    '水': '木',
+    '木': '火',
+    '火': '土',
+    '土': '金'
+  };
+
+  const WUXING_KE = {
+    '金': '木',
+    '木': '土',
+    '土': '水',
+    '水': '火',
+    '火': '金'
+  };
+
+  function getYearGanZhi(year) {
+    const ganIndex = (year - 4) % 10;
+    const zhiIndex = (year - 4) % 12;
+    return { gan: TIAN_GAN[ganIndex], zhi: DI_ZHI[zhiIndex] };
+  }
+
+  function getMonthGanZhi(yearGan, month) {
+    const firstMonthGan = WU_HU_DUN[yearGan];
+    const firstGanIndex = TIAN_GAN.indexOf(firstMonthGan);
+    const ganIndex = (firstGanIndex + month - 1) % 10;
+    const zhiIndex = (month + 1) % 12;
+    return { gan: TIAN_GAN[ganIndex], zhi: DI_ZHI[zhiIndex] };
+  }
+
+  function getDayGanZhi(year, month, day) {
+    const date = new Date(year, month - 1, day);
+    const baseDate = new Date(1900, 0, 1);
+    const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
+    const ganIndex = (daysDiff + 9) % 10;
+    const zhiIndex = (daysDiff + 1) % 12;
+    return { gan: TIAN_GAN[ganIndex], zhi: DI_ZHI[zhiIndex] };
+  }
+
+  function getHourIndex(hour) {
+    if (hour === 23) return 0;
+    return Math.floor((hour + 1) / 2);
+  }
+
+  function getHourGanZhi(dayGan, hour) {
+    const firstHourGan = WU_SHU_DUN[dayGan];
+    const firstGanIndex = TIAN_GAN.indexOf(firstHourGan);
+    const hourIndex = getHourIndex(hour);
+    const ganIndex = (firstGanIndex + hourIndex) % 10;
+    return { gan: TIAN_GAN[ganIndex], zhi: DI_ZHI[hourIndex] };
+  }
+
+  function getWuxingCount(bazi) {
+    const count = { '金': 0, '木': 0, '水': 0, '火': 0, '土': 0 };
+    const pillars = ['year', 'month', 'day', 'hour'];
+
+    pillars.forEach(pillar => {
+      const gan = bazi[pillar].gan;
+      const zhi = bazi[pillar].zhi;
+      count[GAN_WUXING[gan]] += 1;
+      const zhiMainWuxing = ZHI_WUXING[zhi];
+      count[zhiMainWuxing] += 1;
+      const cangGan = ZHI_CANG_GAN[zhi];
+      cangGan.forEach((gan, idx) => {
+        const weight = idx === 0 ? 0.5 : 0.2;
+        count[GAN_WUXING[gan]] += weight;
+      });
+    });
+
+    return count;
+  }
+
+  function getWuxingStrength(wuxingCount) {
+    const entries = Object.entries(wuxingCount);
+    const max = Math.max(...entries.map(e => e[1]));
+    const min = Math.min(...entries.map(e => e[1]));
+    return { max, min, total: entries.reduce((sum, e) => sum + e[1], 0) };
+  }
+
+  function generateInterpretation(bazi, wuxingCount) {
+    const dayMaster = bazi.day.gan;
+    const dayMasterWuxing = GAN_WUXING[dayMaster];
+    const strength = getWuxingStrength(wuxingCount);
+    const dayMasterCount = wuxingCount[dayMasterWuxing];
+    const avgCount = strength.total / 5;
+
+    const isStrong = dayMasterCount > avgCount * 1.2;
+    const isWeak = dayMasterCount < avgCount * 0.8;
+
+    let dayMasterDesc = {
+      '甲': '甲木日主，如参天大树，性格正直刚毅，有领导才能，自尊心强。',
+      '乙': '乙木日主，如花草藤蔓，性格柔顺温和，善于变通，富有同情心。',
+      '丙': '丙火日主，如太阳普照，性格热情开朗，积极向上，富有感染力。',
+      '丁': '丁火日主，如灯烛星火，性格细腻内敛，富有洞察力，重感情。',
+      '戊': '戊土日主，如高山厚土，性格稳重踏实，诚实守信，有包容力。',
+      '己': '己土日主，如田园沃土，性格温和包容，善于规划，重情重义。',
+      '庚': '庚金日主，如钢铁宝剑，性格刚毅果断，讲义气，有魄力。',
+      '辛': '辛金日主，如珠玉宝石，性格精致细腻，追求完美，自尊心强。',
+      '壬': '壬水日主，如江河大海，性格聪明机智，灵活多变，有远大志向。',
+      '癸': '癸水日主，如雨露清泉，性格柔和内敛，心思细腻，富有想象力。'
+    };
+
+    let shengji = '';
+    if (isStrong) {
+      shengji = `日主${dayMaster}偏旺，宜克宜泄，喜${WUXING_KE[dayMasterWuxing]}（官杀）、${dayMasterWuxing === '金' ? '水' : WUXING_SHENG[dayMasterWuxing]}（食伤）为用；忌${dayMasterWuxing}（比劫）、${Object.keys(WUXING_SHENG).find(k => WUXING_SHENG[k] === dayMasterWuxing)}（印星）为忌。`;
+    } else if (isWeak) {
+      shengji = `日主${dayMaster}偏弱，宜生宜助，喜${dayMasterWuxing}（比劫）、${Object.keys(WUXING_SHENG).find(k => WUXING_SHENG[k] === dayMasterWuxing)}（印星）为用；忌${WUXING_KE[dayMasterWuxing]}（官杀）、${dayMasterWuxing === '金' ? '水' : WUXING_SHENG[dayMasterWuxing]}（食伤）为忌。`;
+    } else {
+      shengji = `日主${dayMaster}中和，五行较为平衡，格局平稳，一生起伏不大，适合稳步发展。`;
+    }
+
+    const wuxingOrder = Object.entries(wuxingCount)
+      .sort((a, b) => b[1] - a[1])
+      .map(e => e[0]);
+
+    const xingge = `命中${wuxingOrder[0]}最旺，${wuxingOrder[4]}最弱。${wuxingOrder[0]}旺者，${getWuxingTrait(wuxingOrder[0])}`;
+
+    const yunshi = getYunshi(bazi, wuxingCount, dayMasterWuxing);
+
+    return {
+      dayMaster: dayMasterDesc[dayMaster],
+      shengji: shengji,
+      xingge: xingge,
+      yunshi: yunshi
+    };
+  }
+
+  function getWuxingTrait(wuxing) {
+    const traits = {
+      '金': '为人讲义气，刚毅果断，做事有魄力，注重名节，但有时过于刚硬易折。',
+      '木': '为人仁慈善良，有恻隐之心，性格直爽，有上进心，但有时过于固执不知变通。',
+      '水': '为人聪明智慧，反应灵敏，善于谋略，适应力强，但有时过于善变难以捉摸。',
+      '火': '为人热情豪爽，待人真诚，积极向上，富有感染力，但有时过于急躁容易冲动。',
+      '土': '为人诚实守信，稳重踏实，有包容心，重视承诺，但有时过于保守缺乏闯劲。'
+    };
+    return traits[wuxing];
+  }
+
+  function getYunshi(bazi, wuxingCount, dayMasterWuxing) {
+    const monthZhi = bazi.month.zhi;
+    const season = getSeason(monthZhi);
+
+    const seasonDesc = {
+      '春': `生于${season}，木旺火相，${dayMasterWuxing === '木' || dayMasterWuxing === '火' ? '得时令之助，身强体健' : '不得时令，需印比相助'}。`,
+      '夏': `生于${season}，火旺土相，${dayMasterWuxing === '火' || dayMasterWuxing === '土' ? '得时令之助，身强体健' : '不得时令，需印比相助'}。`,
+      '秋': `生于${season}，金旺水相，${dayMasterWuxing === '金' || dayMasterWuxing === '水' ? '得时令之助，身强体健' : '不得时令，需印比相助'}。`,
+      '冬': `生于${season}，水旺木相，${dayMasterWuxing === '水' || dayMasterWuxing === '木' ? '得时令之助，身强体健' : '不得时令，需印比相助'}。`
+    };
+
+    return seasonDesc[season] + ' 命局中五行流转有情，虽有起伏但终得安稳。一生宜稳中求进，不宜急功近利。';
+  }
+
+  function getSeason(zhi) {
+    if (['寅', '卯', '辰'].includes(zhi)) return '春';
+    if (['巳', '午', '未'].includes(zhi)) return '夏';
+    if (['申', '酉', '戌'].includes(zhi)) return '秋';
+    if (['亥', '子', '丑'].includes(zhi)) return '冬';
+    return '';
+  }
+
+  function renderBazi(bazi) {
+    const pillars = [
+      { key: 'year', label: '年柱' },
+      { key: 'month', label: '月柱' },
+      { key: 'day', label: '日柱' },
+      { key: 'hour', label: '时柱' }
+    ];
+
+    const html = pillars.map(pillar => {
+      const data = bazi[pillar.key];
+      const ganWuxing = GAN_WUXING[data.gan];
+      const zhiWuxing = ZHI_WUXING[data.zhi];
+      return `
+        <div class="bazi-pillar">
+          <div class="pillar-label">${pillar.label}</div>
+          <div class="gan" style="color: ${WUXING_COLORS[ganWuxing]}">${data.gan}</div>
+          <div class="zhi" style="color: ${WUXING_COLORS[zhiWuxing]}">${data.zhi}</div>
+          <div>
+            <span class="wuxing-tag" style="background: ${WUXING_COLORS[ganWuxing]}">${ganWuxing}</span>
+            <span class="wuxing-tag" style="background: ${WUXING_COLORS[zhiWuxing]}">${zhiWuxing}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('baziGrid').innerHTML = html;
+  }
+
+  function renderWuxingStats(wuxingCount) {
+    const max = Math.max(...Object.values(wuxingCount));
+    const wuxings = ['金', '木', '水', '火', '土'];
+
+    const html = wuxings.map(wx => {
+      const count = wuxingCount[wx];
+      const percent = (count / max) * 100;
+      return `
+        <div class="wuxing-bar-row">
+          <div class="wuxing-bar-label" style="color: ${WUXING_COLORS[wx]}">${wx}</div>
+          <div class="wuxing-bar-track">
+            <div class="wuxing-bar-fill" style="width: ${percent}%; background: ${WUXING_COLORS[wx]}"></div>
+          </div>
+          <div class="wuxing-bar-count">${count.toFixed(1)}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('wuxingStats').innerHTML = html;
+  }
+
+  function renderInterpretation(interpretation) {
+    const html = `
+      <div class="interpretation-section">
+        <h4>日主心性</h4>
+        <p>${interpretation.dayMaster}</p>
+      </div>
+      <div class="interpretation-section">
+        <h4>五行生克</h4>
+        <p>${interpretation.shengji}</p>
+      </div>
+      <div class="interpretation-section">
+        <h4>性格简析</h4>
+        <p>${interpretation.xingge}</p>
+      </div>
+      <div class="interpretation-section">
+        <h4>运势概览</h4>
+        <p>${interpretation.yunshi}</p>
+      </div>
+    `;
+    document.getElementById('interpretation').innerHTML = html;
+  }
+
+  function calculateBazi() {
+    const year = parseInt(document.getElementById('year').value);
+    const month = parseInt(document.getElementById('month').value);
+    const day = parseInt(document.getElementById('day').value);
+    const hour = parseInt(document.getElementById('hour').value);
+
+    const yearGZ = getYearGanZhi(year);
+    const monthGZ = getMonthGanZhi(yearGZ.gan, month);
+    const dayGZ = getDayGanZhi(year, month, day);
+    const hourGZ = getHourGanZhi(dayGZ.gan, hour);
+
+    const bazi = {
+      year: yearGZ,
+      month: monthGZ,
+      day: dayGZ,
+      hour: hourGZ
+    };
+
+    const wuxingCount = getWuxingCount(bazi);
+    const interpretation = generateInterpretation(bazi, wuxingCount);
+
+    renderBazi(bazi);
+    renderWuxingStats(wuxingCount);
+    renderInterpretation(interpretation);
+
+    document.getElementById('resultSection').classList.add('show');
+
+    saveHistory({
+      year, month, day, hour,
+      bazi,
+      wuxingCount,
+      timestamp: Date.now()
+    });
+
+    renderHistory();
+  }
+
+  function saveHistory(record) {
+    let history = getHistory();
+    history.unshift(record);
+    if (history.length > 20) {
+      history = history.slice(0, 20);
+    }
+    localStorage.setItem('bazi_history', JSON.stringify(history));
+  }
+
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem('bazi_history') || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function deleteHistory(index) {
+    let history = getHistory();
+    history.splice(index, 1);
+    localStorage.setItem('bazi_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = getHistory();
+    const container = document.getElementById('historyList');
+
+    if (history.length === 0) {
+      container.innerHTML = '<div class="empty-history">暂无查询记录</div>';
+      return;
+    }
+
+    const html = history.map((record, index) => {
+      const baziStr = record.bazi.year.gan + record.bazi.year.zhi + ' ' +
+                      record.bazi.month.gan + record.bazi.month.zhi + ' ' +
+                      record.bazi.day.gan + record.bazi.day.zhi + ' ' +
+                      record.bazi.hour.gan + record.bazi.hour.zhi;
+      const dateStr = `${record.year}年${record.month}月${record.day}日`;
+      const timeStr = SHI_CHEN[getHourIndex(record.hour)];
+      const queryTime = new Date(record.timestamp).toLocaleDateString('zh-CN');
+
+      return `
+        <div class="history-item" onclick="window.historyItemClick(${index})" data-index="${index}">
+          <button class="delete-btn" onclick="event.stopPropagation(); window.deleteHistoryItem(${index})">×</button>
+          <div class="history-date">${dateStr} ${timeStr}</div>
+          <div class="history-bazi">${baziStr}</div>
+          <div class="history-time">查询于 ${queryTime}</div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = html;
+  }
+
+  window.deleteHistoryItem = function(index) {
+    deleteHistory(index);
+  };
+
+  window.historyItemClick = function(index) {
+    const history = getHistory();
+    const record = history[index];
+    if (record) {
+      document.getElementById('year').value = record.year;
+      document.getElementById('month').value = record.month;
+      document.getElementById('day').value = record.day;
+      document.getElementById('hour').value = record.hour;
+      updateDays();
+      calculateBazi();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  function updateDays() {
+    const year = parseInt(document.getElementById('year').value);
+    const month = parseInt(document.getElementById('month').value);
+    const daySelect = document.getElementById('day');
+    const currentDay = parseInt(daySelect.value) || 1;
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+
+    let html = '';
+    for (let i = 1; i <= daysInMonth; i++) {
+      html += `<option value="${i}" ${i === currentDay ? 'selected' : ''}>${i}日</option>`;
+    }
+    daySelect.innerHTML = html;
+
+    if (currentDay > daysInMonth) {
+      daySelect.value = daysInMonth;
+    }
+  }
+
+  function initYearSelect() {
+    const yearSelect = document.getElementById('year');
+    const currentYear = new Date().getFullYear();
+    let html = '';
+    for (let y = currentYear; y >= 1920; y--) {
+      const gz = getYearGanZhi(y);
+      html += `<option value="${y}">${y}年 (${gz.gan}${gz.zhi})</option>`;
+    }
+    yearSelect.innerHTML = html;
+    yearSelect.value = currentYear - 30;
+  }
+
+  function initTheme() {
+    const savedTheme = localStorage.getItem('bazi_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+  }
+
+  function updateThemeIcon(theme) {
+    const icon = document.getElementById('themeIcon');
+    icon.textContent = theme === 'dark' ? '☀' : '☾';
+  }
+
+  function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('bazi_theme', newTheme);
+    updateThemeIcon(newTheme);
+  }
+
+  function init() {
+    initTheme();
+    initYearSelect();
+    updateDays();
+    renderHistory();
+
+    document.getElementById('year').addEventListener('change', updateDays);
+    document.getElementById('month').addEventListener('change', updateDays);
+    document.getElementById('calcBtn').addEventListener('click', calculateBazi);
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
